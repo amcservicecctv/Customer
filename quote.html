@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ขอใบเสนอราคา — Advance Plus</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #15803d; --primary-light: #22c55e; --secondary: #166534;
+      --bg-color: #f3f6f4; --card-bg: #ffffff; --text-main: #1a2e1a;
+      --text-muted: #4b6b4b; --border: #d1e8d1; --error: #ef4444;
+      --shadow: 0 20px 40px rgba(21, 128, 61, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Kanit', sans-serif; }
+    body {
+      background: var(--bg-color);
+      background-image: radial-gradient(circle at top right, #dcfce7 0%, transparent 40%), radial-gradient(circle at bottom left, #bbf7d0 0%, transparent 40%);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 3rem 1rem; color: var(--text-main);
+    }
+    .card {
+      background: var(--card-bg); width: 100%; max-width: 540px;
+      border-radius: 24px; box-shadow: var(--shadow); overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.8);
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    .header {
+      background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+      padding: 2.5rem 2rem; text-align: center; color: #fff; position: relative;
+    }
+    .header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: linear-gradient(90deg, #fde047, #f59e0b); }
+    .header h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.4rem; letter-spacing: 0.02em; }
+    .header p { font-size: 0.95rem; font-weight: 300; opacity: 0.9; }
+    .body { padding: 2.5rem 2rem; }
+    .fg { margin-bottom: 1.4rem; }
+    .fg:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.5rem; }
+    label .req { color: var(--error); }
+    label .opt { font-size: 0.75rem; color: #9ab89a; font-weight: 400; margin-left: 4px; }
+    input[type=text], input[type=tel], select, textarea {
+      width: 100%; padding: 0.85rem 1.2rem;
+      background: #f8faf9; border: 2px solid var(--border); border-radius: 12px;
+      color: var(--text-main); font-size: 1rem; outline: none; transition: all 0.3s ease;
+    }
+    textarea { resize: vertical; min-height: 100px; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.15); background: #fff; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+    
+    .upload-area {
+      border: 2px dashed var(--border); border-radius: 12px; padding: 1.5rem;
+      text-align: center; cursor: pointer; background: #f8faf9; transition: all 0.3s ease;
+    }
+    .upload-area:hover { border-color: var(--primary-light); background: #f0fdf4; }
+    .preview-zone { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.8rem; }
+    .thumb-wrapper { position: relative; display: inline-block; }
+    .preview-thumb { width: 70px; height: 70px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .remove-btn {
+      position: absolute; top: -6px; right: -6px; background: var(--error); color: white;
+      border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .btn {
+      width: 100%; padding: 1rem; margin-top: 1.5rem;
+      background: var(--primary); border: none; border-radius: 14px; color: #fff;
+      font-size: 1.15rem; font-weight: 700; letter-spacing: 0.03em;
+      cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(21, 128, 61, 0.3);
+    }
+    .btn:hover { background: var(--secondary); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(21, 128, 61, 0.4); }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+    .err-msg { font-size: 0.8rem; color: var(--error); margin-top: 0.4rem; display: none; font-weight: 500; }
+    .field-err { border-color: var(--error) !important; background: #fef2f2 !important; }
+    .show-err { display: block; }
+    .success-screen { display: none; text-align: center; padding: 4rem 2rem; }
+    .success-icon { font-size: 4.5rem; margin-bottom: 1.5rem; animation: pop 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    @keyframes pop { 0% { transform: scale(0); } 70% { transform: scale(1.1); } 100% { transform: scale(1); } }
+    .success-screen h2 { color: var(--primary); margin-bottom: 0.8rem; font-size: 1.8rem; }
+    .success-screen p { color: var(--text-muted); font-size: 1rem; line-height: 1.7; }
+    .btn-back { display: inline-block; margin-top: 2rem; padding: 0.8rem 2rem; border-radius: 10px; background: #f3f6f4; color: var(--secondary); font-weight: 600; text-decoration: none; transition: 0.2s; }
+    .btn-back:hover { background: var(--border); }
+    .honeypot { display: none !important; position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div id="formScreen">
+    <div class="header">
+      <h1>ขอใบเสนอราคา</h1>
+      <p>Advance Plus &bull; Green Energy Solutions</p>
+    </div>
+    
+    <div class="body">
+      <input type="text" id="bot_trap" class="honeypot" tabindex="-1" autocomplete="off">
+
+      <div class="fg">
+        <label>ชื่อ - นามสกุล / ชื่อบริษัท <span class="req">*</span></label>
+        <input type="text" id="q_name" placeholder="ระบุชื่อเพื่อใช้ในการออกใบเสนอราคา" autocomplete="name">
+        <div class="err-msg" id="err_name">⚠ กรุณาระบุชื่อผู้ติดต่อหรือบริษัท</div>
+      </div>
+
+      <div class="fg">
+        <label>เลขประจำตัวผู้เสียภาษี <span class="opt">(ไม่บังคับ)</span> <span id="count_tax" style="float:right; font-size:0.75rem; color:#ef4444; font-weight:bold;">0/13</span></label>
+        <input type="text" id="q_tax" placeholder="ระบุเลข 13 หลัก" maxlength="13" inputmode="numeric" oninput="document.getElementById('count_tax').innerText = this.value.length + '/13'; document.getElementById('count_tax').style.color = this.value.length === 13 ? '#16a34a' : '#ef4444';">
+        <div class="err-msg" id="err_tax">⚠ กรุณาระบุเลขประจำตัวผู้เสียภาษีให้ครบ 13 หลัก</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="fg">
+          <label>ช่องทางการติดต่อ <span class="req">*</span></label>
+          <select id="q_channel">
+            <option value="" disabled selected>— เลือกช่องทาง —</option>
+            <option value="โทรศัพท์">โทรศัพท์</option>
+            <option value="Line Official">Line / Line OA</option>
+            <option value="Facebook">Facebook Messenger</option>
+            <option value="อีเมล">อีเมล</option>
+          </select>
+          <div class="err-msg" id="err_channel">⚠ เลือกช่องทาง</div>
+        </div>
+        <div class="fg">
+          <label>เบอร์โทร / ไอดีติดต่อ <span class="req">*</span> <span id="count_phone" style="float:right; font-size:0.75rem; color:#ef4444; font-weight:bold;">0/10</span></label>
+          <input type="text" id="q_phone" placeholder="0XXXXXXXXX หรือ Line ID" maxlength="10" oninput="document.getElementById('count_phone').innerText = this.value.length + '/10'; document.getElementById('count_phone').style.color = this.value.length === 10 ? '#16a34a' : '#ef4444';">
+          <div class="err-msg" id="err_phone">⚠ กรุณาระบุเบอร์โทรศัพท์ให้ครบ 10 หลัก</div>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>ระบบที่สนใจให้ประเมินราคา <span class="req">*</span></label>
+        <select id="q_system" onchange="onSystemChange()">
+          <option value="" disabled selected>— เลือกระบบที่สนใจ —</option>
+          <option value="กล้องวงจรปิด (CCTV)">กล้องวงจรปิด (CCTV)</option>
+          <option value="สแกนนิ้วมือ / สแกนใบหน้า">สแกนนิ้วมือ / สแกนใบหน้า</option>
+          <option value="ระบบประตูแม่เหล็กไฟฟ้า">ระบบประตูแม่เหล็ก (Access Control)</option>
+          <option value="ระบบ Network / เดินสาย LAN">ระบบ Network / เดินสาย LAN</option>
+          <option value="อื่นๆ">อื่นๆ (ระบุเอง)</option>
+        </select>
+        <div class="err-msg" id="err_system">⚠ กรุณาเลือกระบบที่สนใจ</div>
+      </div>
+      <div class="fg" id="fg_system_other" style="display:none;">
+        <label>ระบุระบบที่สนใจ <span class="req">*</span></label>
+        <input type="text" id="q_system_other" placeholder="พิมพ์ระบบที่สนใจ...">
+        <div class="err-msg" id="err_system_other">⚠ กรุณาระบุระบบที่สนใจ</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="fg">
+          <label>ลักษณะสถานที่ติดตั้ง <span class="req">*</span></label>
+          <input type="text" id="q_site" placeholder="เช่น บ้านเดี่ยว, คอนโด, โกดัง...">
+          <div class="err-msg" id="err_site">⚠ กรุณาระบุลักษณะสถานที่ติดตั้ง</div>
+        </div>
+        <div class="fg">
+          <label>จำนวนจุด / จำนวนตัว <span class="req">*</span></label>
+          <select id="q_points">
+            <option value="" disabled selected>— เลือกจำนวน —</option>
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+            <option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="16">16</option>
+            <option value="20">20</option><option value="24">24</option><option value="32">32</option><option value="มากกว่า 32 / อื่นๆ">มากกว่า 32 / อื่นๆ</option>
+          </select>
+          <div class="err-msg" id="err_points">⚠ เลือกจำนวนจุด</div>
+        </div>
+      </div>
+
+      <div class="fg">
+        <label>รายละเอียดความต้องการเพิ่มเติม <span class="req">*</span></label>
+        <textarea id="q_detail" placeholder="เช่น ต้องการติดกล้อง 4 ตัว รอบตัวบ้าน..."></textarea>
+        <div class="err-msg" id="err_detail">⚠ กรุณาระบุรายละเอียดเบื้องต้น</div>
+      </div>
+
+      <div class="fg">
+        <label>แนบรูปภาพสถานที่ / หน้างาน <span class="opt">(ไม่บังคับ - สูงสุด 5 รูป)</span></label>
+        <div class="upload-area" onclick="document.getElementById('q_images').click()">
+          <span style="font-size:1.8rem; display:block; margin-bottom:0.2rem;">📷</span>
+          <span style="font-size:0.85rem; color:var(--text-muted);">คลิกเพื่อแนบรูปภาพจากมือถือหรือคอมพิวเตอร์</span>
+        </div>
+        <input type="file" id="q_images" accept="image/*" multiple style="display:none;" onchange="handleImageSelection(this)">
+        <div class="preview-zone" id="q_preview"></div>
+      </div>
+
+      <button class="btn" id="submitBtn" onclick="submitQuote()">ส่งข้อมูลขอใบเสนอราคา</button>
+    </div>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✅</div>
+    <h2>ส่งข้อมูลสำเร็จ!</h2>
+    <p>ขอบพระคุณที่ให้ความไว้วางใจ Advance Plus<br>ทีมงานได้รับข้อมูลของคุณเรียบร้อยแล้ว<br>และจะรีบติดต่อกลับเพื่อประเมินราคาโดยเร็วที่สุดครับ</p>
+    <a href="https://advanceplusth.com" class="btn-back">กลับสู่หน้าหลักเว็บไซต์</a>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyDgyBh_OWjnIpok3gR9LUsT0CAqGK6FVao",
+    authDomain: "advance-plus-form.firebaseapp.com",
+    projectId: "advance-plus-form",
+    storageBucket: "advance-plus-form.firebasestorage.app",
+    messagingSenderId: "130477031774",
+    appId: "1:130477031774:web:09345e091812be63d04fcf"
+  });
+  const db = firebase.firestore();
+
+  document.getElementById('q_tax').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '').slice(0, 13);
+  });
+
+  function onSystemChange() {
+    const val = document.getElementById('q_system').value;
+    document.getElementById('fg_system_other').style.display = (val === 'อื่นๆ') ? 'block' : 'none';
+  }
+  
+  // ให้กรอกเบอร์โทรได้เฉพาะตัวเลขเหมือนกัน
+  document.getElementById('q_phone').addEventListener('input', function() {
+    this.value = this.value.replace(/\D/g, '').slice(0, 10);
+  });
+
+  let selectedImages = [];
+  const MAX_IMAGES = 5;
+
+  function handleImageSelection(input) {
+    const files = Array.from(input.files);
+    const available = MAX_IMAGES - selectedImages.length;
+    if (available <= 0) { alert('แนบรูปได้สูงสุด ' + MAX_IMAGES + ' รูปครับ'); input.value = ''; return; }
+    const toAdd = files.slice(0, available);
+    selectedImages = [...selectedImages, ...toAdd];
+    input.value = ''; renderPreviews();
+  }
+
+  function removeImage(index) {
+    selectedImages.splice(index, 1);
+    renderPreviews();
+  }
+
+  function renderPreviews() {
+    const container = document.getElementById('q_preview'); container.innerHTML = '';
+    selectedImages.forEach((file, index) => {
+      const url = URL.createObjectURL(file);
+      const div = document.createElement('div'); div.className = 'thumb-wrapper';
+      div.innerHTML = `<img src="${url}" class="preview-thumb"><button class="remove-btn" onclick="removeImage(${index})">×</button>`;
+      container.appendChild(div);
+    });
+  }
+
+  async function compressImage(file, maxKB=200){
+    return new Promise(resolve => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        let w=img.width,h=img.height,mp=1200;
+        if(w>mp||h>mp){const r=Math.min(mp/w,mp/h);w=Math.round(w*r);h=Math.round(h*r);}
+        c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+        let q=0.85;
+        const go=()=>{
+          const d=c.toDataURL('image/jpeg',q);
+          if(Math.round(d.length*3/4/1024)<=maxKB||q<=0.3){URL.revokeObjectURL(url);resolve({name:file.name,data:d,type:'image/jpeg'});}
+          else{q-=0.1;go();}
+        };go();
+      };img.src=url;
+    });
+  }
+
+  async function submitQuote() {
+    const trap = document.getElementById('bot_trap').value;
+    if (trap !== "") return;
+
+    const lastSubmit = localStorage.getItem('adv_quote_time');
+    const now = new Date().getTime();
+    if (lastSubmit && now - parseInt(lastSubmit) < 60000) {
+      alert('⏳ คุณเพิ่งส่งข้อมูลไป กรุณารอ 1 นาทีก่อนส่งใหม่อีกครั้งครับ');
+      return;
+    }
+
+    const btn = document.getElementById('submitBtn');
+    const name = document.getElementById('q_name').value.trim();
+    const tax = document.getElementById('q_tax').value.trim();
+    const channel = document.getElementById('q_channel').value;
+    const phone = document.getElementById('q_phone').value.trim();
+    const systemSel = document.getElementById('q_system').value;
+    const system = (systemSel === 'อื่นๆ') ? document.getElementById('q_system_other').value.trim() : systemSel;
+    const site = document.getElementById('q_site').value.trim();
+    const points = document.getElementById('q_points').value;
+    const detail = document.getElementById('q_detail').value.trim();
+
+    document.querySelectorAll('.field-err').forEach(el => el.classList.remove('field-err'));
+    document.querySelectorAll('.err-msg').forEach(el => el.classList.remove('show-err'));
+
+    let isOk = true;
+    if (!name) { document.getElementById('q_name').classList.add('field-err'); document.getElementById('err_name').classList.add('show-err'); isOk = false; }
+    
+    if (tax.length > 0 && tax.length !== 13) { 
+        document.getElementById('q_tax').classList.add('field-err'); 
+        document.getElementById('err_tax').classList.add('show-err'); 
+        isOk = false; 
+    }
+    
+    if (!channel) { document.getElementById('q_channel').classList.add('field-err'); document.getElementById('err_channel').classList.add('show-err'); isOk = false; }
+    
+    if (phone.length !== 10) { 
+        document.getElementById('q_phone').classList.add('field-err'); 
+        document.getElementById('err_phone').classList.add('show-err'); 
+        isOk = false; 
+    }
+
+    if (!systemSel) { document.getElementById('q_system').classList.add('field-err'); document.getElementById('err_system').classList.add('show-err'); isOk = false; }
+    if (systemSel === 'อื่นๆ' && !system) { document.getElementById('q_system_other').classList.add('field-err'); document.getElementById('err_system_other').classList.add('show-err'); isOk = false; }
+    if (!site) { document.getElementById('q_site').classList.add('field-err'); document.getElementById('err_site').classList.add('show-err'); isOk = false; }
+    if (!points) { document.getElementById('q_points').classList.add('field-err'); document.getElementById('err_points').classList.add('show-err'); isOk = false; }
+    if (!detail) { document.getElementById('q_detail').classList.add('field-err'); document.getElementById('err_detail').classList.add('show-err'); isOk = false; }
+
+    if (!isOk) {
+      btn.style.animation = 'none'; setTimeout(() => btn.style.animation = 'shake 0.4s', 10);
+      return;
+    }
+
+    btn.innerHTML = '⏳ กำลังส่งข้อมูล...';
+    btn.disabled = true;
+
+    try {
+      let compressedImages = [];
+      if (selectedImages.length > 0) {
+        compressedImages = await Promise.all(selectedImages.map(f => compressImage(f)));
+      }
+
+      await db.collection('customers').add({
+        name: name,
+        tax: tax,
+        phone: phone,
+        type: 'Quote', 
+        channel: channel,
+        problem: `[ขอใบเสนอราคา] ระบบ: ${system} | หน้างาน: ${site} | จุด: ${points}`,
+        note: `รายละเอียดเพิ่มเติม: ${detail}`,
+        submittedBy: 'ลูกค้า (หน้าเว็บ)',
+        images: { cc: compressedImages },
+        timestamp: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      localStorage.setItem('adv_quote_time', now.toString());
+      document.getElementById('formScreen').style.display = 'none';
+      document.getElementById('successScreen').style.display = 'block';
+    } catch (error) {
+      alert('⚠️ เกิดข้อผิดพลาดในการส่งข้อมูล: ' + error.message); 
+      btn.innerHTML = 'ส่งข้อมูลขอใบเสนอราคา';
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
